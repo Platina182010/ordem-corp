@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cofre da Corporação | RP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="fundo-grade"></div>
+
+  <!-- ===== TOPO / ABAS ===== -->
+  <header class="topo">
+    <div class="logo">
+      <span class="logo-icone">◆</span>
+      <div>
+        <strong>CENTRAL</strong>
+        <small>ORDEM DAS CORPORAÇÕES</small>
+      </div>
+    </div>
+    <nav class="abas">
+      <button class="aba ativa" data-aba="cofre">💰 Cofre</button>
+      <button class="aba" data-aba="transferencias">🔁 Transferências e Saídas</button>
+      <button class="aba" data-aba="porte">🔫 Porte de Armas</button>
+      <button class="aba aba-admin" data-aba="admin">⚙ Admin</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== ABA COFRE ===== -->
+    <section id="cofre" class="painel ativo">
+      <div class="cofre-card">
+        <p class="rotulo">SALDO ATUAL DO COFRE</p>
+        <h1 id="saldoCofre" class="saldo">$ 0,00</h1>
+        <div class="cofre-stats">
+          <div class="stat"><span>Total de entradas</span><strong id="totalEntradas" class="verde">$ 0,00</strong></div>
+          <div class="stat"><span>Total de saídas</span><strong id="totalSaidas" class="vermelho">$ 0,00</strong></div>
+          <div class="stat"><span>Portes registrados</span><strong id="totalPortes" class="ciano">0</strong></div>
+        </div>
+      </div>
+      <h2 class="titulo">Últimas movimentações</h2>
+      <div id="ultimasMov" class="lista-mov"></div>
+    </section>
+
+    <!-- ===== ABA TRANSFERÊNCIAS E SAÍDAS ===== -->
+    <section id="transferencias" class="painel">
+      <div class="barra">
+        <h2 class="titulo">Transferências e Saídas</h2>
+        <div class="acoes">
+          <button class="btn btn-verde" id="btnNovaEntrada">+ Nova transferência</button>
+          <button class="btn btn-vermelho" id="btnNovaSaida">− Nova saída</button>
+        </div>
+      </div>
+      <div class="filtros">
+        <select id="filtroTipo">
+          <option value="todas">Todas</option>
+          <option value="entrada">Só entradas</option>
+          <option value="saida">Só saídas</option>
+        </select>
+        <input id="filtroBusca" placeholder="🔎 Buscar por nome, motivo, arma...">
+      </div>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Motivo</th><th>Nome</th><th>Armamento</th><th></th></tr>
+          </thead>
+          <tbody id="tabelaMov"></tbody>
+        </table>
+        <p id="semMov" class="vazio">Nenhuma movimentação ainda.</p>
+      </div>
+    </section>
+
+    <!-- ===== ABA PORTE DE ARMAS ===== -->
+    <section id="porte" class="painel">
+      <h2 class="titulo">Porte de Armas</h2>
+      <form id="formPorte" class="card form-porte">
+        <div class="campo"><label>Nome do portador</label><input id="portNome" required placeholder="Ex: João Silva"></div>
+        <div class="campo"><label>Numeração do porte</label><input id="portNumero" required placeholder="Ex: 001"></div>
+        <div class="campo"><label>Armamento</label><input id="portArma" required placeholder="Ex: Glock 17"></div>
+        <button class="btn btn-ciano" type="submit">Registrar porte</button>
+      </form>
+      <input id="buscaPorte" class="busca" placeholder="🔎 Buscar porte por nome, número ou arma...">
+      <div id="listaPortes" class="grade-portes"></div>
+    </section>
+
+    <!-- ===== ABA ADMIN ===== -->
+    <section id="admin" class="painel">
+      <div id="adminBloqueado" class="card admin-login">
+        <h2 class="titulo">🔒 Área restrita</h2>
+        <p>Digite a senha de admin (senha padrão: <b>1234</b>)</p>
+        <form id="formLogin" class="linha">
+          <input type="password" id="senhaAdmin" placeholder="Senha" required>
+          <button class="btn btn-ciano">Entrar</button>
+        </form>
+      </div>
+
+      <div id="adminConteudo" class="oculto">
+        <h2 class="titulo">Painel Admin</h2>
+        <div class="admin-grade">
+          <div class="card">
+            <h3>Motivos (transferências e saídas)</h3>
+            <form id="formMotivo" class="linha">
+              <input id="novoMotivo" placeholder="Novo motivo" required>
+              <button class="btn btn-verde">Adicionar</button>
+            </form>
+            <ul id="listaMotivos" class="lista-admin"></ul>
+            <p class="dica">Quando o motivo for <b>Porte</b>, o site pede modelo do armamento e calibre.</p>
+          </div>
+          <div class="card">
+            <h3>Segurança</h3>
+            <form id="formSenha" class="linha">
+              <input type="password" id="novaSenha" placeholder="Nova senha" required>
+              <button class="btn btn-ciano">Trocar senha</button>
+            </form>
+            <h3 class="perigo">Zona de perigo</h3>
+            <div class="linha">
+              <button class="btn btn-vermelho" id="btnZerar" type="button">Apagar movimentações e portes</button>
+              <button class="btn" id="btnSair" type="button">Sair do admin</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== JANELA DE NOVA TRANSFERÊNCIA / SAÍDA ===== -->
+  <div id="modalMov" class="modal">
+    <form id="formMov" class="modal-caixa">
+      <h2 id="modalTitulo">Nova transferência</h2>
+      <div class="campo"><label>Valor ($)</label><input type="number" id="campoValor" min="0.01" step="0.01" required></div>
+      <div class="campo"><label>Motivo</label><select id="campoMotivo" required></select></div>
+      <div class="campo"><label id="labelNome">Nome de quem transferiu</label><input id="campoNome" required></div>
+      <div id="camposPorte" class="oculto">
+        <div class="campo"><label>Modelo do armamento</label><input id="campoModelo" placeholder="Ex: Glock 17"></div>
+        <div class="campo"><label>Calibre</label><input id="campoCalibre" placeholder="Ex: 9mm"></div>
+      </div>
+      <div class="modal-botoes">
+        <button type="button" class="btn" id="btnCancelar">Cancelar</button>
+        <button type="submit" class="btn btn-verde" id="btnSalvarMov">Confirmar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="transferencias.js"></script>
+  <script src="porte.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
