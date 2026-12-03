@@ -1,29 +1,32 @@
-// ===== app.js — dados salvos, abas e aba do COFRE =====
+// ===== app.js — Firebase, abas e aba do COFRE =====
 
-const CHAVE = 'cofreRP_dados';
+// ===================================================================
+//  COLE AQUI A CONFIGURAÇÃO DO SEU FIREBASE
+//  (troque tudo que está escrito COLE_AQUI pelo que o Firebase te der)
+// ===================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyB0b2OevBJ-_B8Mo49cf5b-IgNiMIpbHok",
+  authDomain: "ordem-corp.firebaseapp.com",
+  projectId: "ordem-corp",
+  storageBucket: "ordem-corp.firebasestorage.app",
+  messagingSenderId: "213187918659",
+  appId: "1:213187918659:web:21aa9d96e23dead85c0df6"
+};
+// ===================================================================
 
-function dadosPadrao() {
-  return {
-    movimentacoes: [],   // entradas e saídas do cofre
-    portes: [],          // portes de arma
-    motivos: ['Porte'],  // opções de motivo (muda no Admin)
-    senhaAdmin: '1234'
-  };
-}
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const colMov = db.collection('movimentacoes');
+const colPortes = db.collection('portes');
+const docConfig = db.collection('config').doc('geral');
 
-function carregar() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (salvo) return Object.assign(dadosPadrao(), salvo);
-  } catch (e) {}
-  return dadosPadrao();
-}
-
-let dados = carregar();
-
-function salvar() {
-  localStorage.setItem(CHAVE, JSON.stringify(dados));
-}
+// Dados que estão na tela (chegam do Firebase ao vivo)
+let dados = {
+  movimentacoes: [],
+  portes: [],
+  motivos: ['Porte'],
+  senhaAdmin: '1234'
+};
 
 // ===== Funções de ajuda =====
 function dinheiro(v) {
@@ -37,9 +40,6 @@ function escapar(t) {
   d.textContent = t == null ? '' : String(t);
   return d.innerHTML;
 }
-function gerarId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-}
 
 let tempoAviso;
 function aviso(msg, tipo = 'ok') {
@@ -47,7 +47,19 @@ function aviso(msg, tipo = 'ok') {
   t.textContent = msg;
   t.className = 'toast mostrar ' + tipo;
   clearTimeout(tempoAviso);
-  tempoAviso = setTimeout(() => (t.className = 'toast'), 2600);
+  tempoAviso = setTimeout(() => (t.className = 'toast'), 3500);
+}
+
+function statusConexao(texto, classe) {
+  const el = document.getElementById('statusConexao');
+  el.textContent = texto;
+  el.className = 'status ' + (classe || '');
+}
+
+function erroFirebase(erro) {
+  console.error(erro);
+  statusConexao('● SEM CONEXÃO', 'erro');
+  aviso('Erro no banco de dados. Confira a configuração do Firebase.', 'erro');
 }
 
 // ===== Troca de abas =====
@@ -116,12 +128,61 @@ function renderCofre(doZero) {
   `).join('');
 }
 
-function renderTudo(doZero) {
-  renderCofre(doZero);
-  renderTransferencias();
-  renderPortes();
-  renderAdmin();
+// ===== Escutar o Firebase AO VIVO =====
+function iniciarAoVivo() {
+  let primeiraVezMov = true;
+  let primeiraVezPorte = true;
+
+  // Transferências e saídas
+  colMov.onSnapshot(snap => {
+    // Avisa quando OUTRA pessoa faz uma movimentação
+    if (!primeiraVezMov && !snap.metadata.hasPendingWrites) {
+      snap.docChanges().forEach(mudanca => {
+        if (mudanca.type === 'added') {
+          const m = mudanca.doc.data();
+          aviso(m.tipo === 'entrada'
+            ? `💰 ${m.nome} transferiu ${dinheiro(m.valor)} pro cofre`
+            : `💸 ${m.nome} tirou ${dinheiro(m.valor)} do cofre`);
+        }
+      });
+    }
+    dados.movimentacoes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderCofre(primeiraVezMov);
+    renderTransferencias();
+    primeiraVezMov = false;
+    statusConexao('● AO VIVO', 'online');
+  }, erroFirebase);
+
+  // Portes
+  colPortes.onSnapshot(snap => {
+    if (!primeiraVezPorte && !snap.metadata.hasPendingWrites) {
+      snap.docChanges().forEach(mudanca => {
+        if (mudanca.type === 'added') {
+          const p = mudanca.doc.data();
+          aviso(`🔫 Novo porte #${p.numero} para ${p.nome}`);
+        }
+      });
+    }
+    dados.portes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderPortes();
+    renderCofre();
+    primeiraVezPorte = false;
+  }, erroFirebase);
+
+  // Motivos e senha do admin
+  docConfig.onSnapshot(doc => {
+    if (!doc.exists) {
+      docConfig.set({ motivos: ['Porte'], senhaAdmin: '1234' });
+      return;
+    }
+    const c = doc.data();
+    dados.motivos = c.motivos || [];
+    dados.senhaAdmin = c.senhaAdmin || '1234';
+    renderAdmin();
+  }, erroFirebase);
 }
 
-// Quando a página terminar de carregar, desenha tudo
-document.addEventListener('DOMContentLoaded', () => renderTudo(true));
+document.addEventListener('DOMContentLoaded', () => {
+  renderAdmin();
+  iniciarAoVivo();
+});

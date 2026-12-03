@@ -64,7 +64,7 @@ formMov.addEventListener('submit', e => {
     return aviso('Saldo insuficiente no cofre!', 'erro');
   }
 
-  const mov = { id: gerarId(), tipo: tipoAtual, valor, motivo, nome, data: Date.now() };
+  const mov = { tipo: tipoAtual, valor, motivo, nome, data: Date.now() };
 
   if (tipoAtual === 'entrada' && ehPorte(motivo)) {
     mov.modelo = document.getElementById('campoModelo').value.trim();
@@ -72,12 +72,12 @@ formMov.addEventListener('submit', e => {
     if (!mov.modelo || !mov.calibre) return aviso('Preencha modelo e calibre', 'erro');
   }
 
-  dados.movimentacoes.push(mov);
-  salvar();
+  const eraEntrada = tipoAtual === 'entrada';
   fecharModal();
-  renderCofre();
-  renderTransferencias();
-  aviso(tipoAtual === 'entrada' ? 'Transferência registrada!' : 'Saída registrada!');
+
+  colMov.add(mov)
+    .then(() => aviso(eraEntrada ? 'Transferência registrada!' : 'Saída registrada!'))
+    .catch(erroFirebase);
 });
 
 // Filtros
@@ -113,9 +113,7 @@ function renderTransferencias() {
 
 function excluirMov(id) {
   if (!confirm('Excluir essa movimentação? O saldo do cofre vai ser recalculado.')) return;
-  dados.movimentacoes = dados.movimentacoes.filter(m => m.id !== id);
-  salvar();
-  renderCofre();
-  renderTransferencias();
-  aviso('Movimentação excluída');
+  colMov.doc(id).delete()
+    .then(() => aviso('Movimentação excluída'))
+    .catch(erroFirebase);
 }

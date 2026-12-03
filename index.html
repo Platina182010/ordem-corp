@@ -21,6 +21,7 @@
         <small>ORDEM DAS CORPORAÇÕES</small>
       </div>
     </div>
+    <div id="statusConexao" class="status">● CONECTANDO...</div>
     <nav class="abas">
       <button class="aba ativa" data-aba="cofre">💰 Cofre</button>
       <button class="aba" data-aba="transferencias">🔁 Transferências e Saídas</button>
@@ -145,6 +146,10 @@
   </div>
 
   <div id="toast" class="toast"></div>
+
+  <!-- Firebase (banco de dados online) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script src="app.js"></script>
   <script src="transferencias.js"></script>

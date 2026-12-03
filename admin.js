@@ -35,20 +35,18 @@ document.getElementById('formMotivo').addEventListener('submit', e => {
   if (dados.motivos.some(m => m.toLowerCase() === motivo.toLowerCase())) {
     return aviso('Esse motivo já existe', 'erro');
   }
-  dados.motivos.push(motivo);
-  salvar();
   campo.value = '';
-  renderAdmin();
-  aviso('Motivo adicionado!');
+  docConfig.update({ motivos: firebase.firestore.FieldValue.arrayUnion(motivo) })
+    .then(() => aviso('Motivo adicionado!'))
+    .catch(erroFirebase);
 });
 
 function removerMotivo(indice) {
   const motivo = dados.motivos[indice];
   if (!confirm(`Remover o motivo "${motivo}"? (As movimentações antigas continuam salvas)`)) return;
-  dados.motivos.splice(indice, 1);
-  salvar();
-  renderAdmin();
-  aviso('Motivo removido');
+  docConfig.update({ motivos: firebase.firestore.FieldValue.arrayRemove(motivo) })
+    .then(() => aviso('Motivo removido'))
+    .catch(erroFirebase);
 }
 
 function renderAdmin() {
@@ -69,19 +67,21 @@ document.getElementById('formSenha').addEventListener('submit', e => {
   const campo = document.getElementById('novaSenha');
   const nova = campo.value.trim();
   if (nova.length < 3) return aviso('Senha muito curta', 'erro');
-  dados.senhaAdmin = nova;
-  salvar();
   campo.value = '';
-  aviso('Senha trocada!');
+  docConfig.update({ senhaAdmin: nova })
+    .then(() => aviso('Senha trocada!'))
+    .catch(erroFirebase);
 });
 
 // Apagar tudo
 document.getElementById('btnZerar').addEventListener('click', () => {
-  if (!confirm('Isso vai apagar TODAS as movimentações e portes. Tem certeza?')) return;
+  if (!confirm('Isso vai apagar TODAS as movimentações e portes, pra todo mundo. Tem certeza?')) return;
   if (!confirm('Última chance! Apagar mesmo?')) return;
-  dados.movimentacoes = [];
-  dados.portes = [];
-  salvar();
-  renderTudo(true);
-  aviso('Dados apagados');
+
+  const lote = db.batch();
+  dados.movimentacoes.forEach(m => lote.delete(colMov.doc(m.id)));
+  dados.portes.forEach(p => lote.delete(colPortes.doc(p.id)));
+  lote.commit()
+    .then(() => aviso('Dados apagados'))
+    .catch(erroFirebase);
 });

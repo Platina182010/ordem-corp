@@ -14,12 +14,11 @@ formPorte.addEventListener('submit', e => {
   const repetido = dados.portes.some(p => p.numero.toLowerCase() === numero.toLowerCase());
   if (repetido) return aviso('Já existe um porte com essa numeração!', 'erro');
 
-  dados.portes.push({ id: gerarId(), nome, numero, arma, data: Date.now() });
-  salvar();
   formPorte.reset();
-  renderPortes();
-  renderCofre();
-  aviso('Porte registrado!');
+
+  colPortes.add({ nome, numero, arma, data: Date.now() })
+    .then(() => aviso('Porte registrado!'))
+    .catch(erroFirebase);
 });
 
 document.getElementById('buscaPorte').addEventListener('input', renderPortes);
@@ -28,7 +27,7 @@ function renderPortes() {
   const busca = document.getElementById('buscaPorte').value.toLowerCase();
 
   const lista = [...dados.portes]
-    .sort((a, b) => a.numero.localeCompare(b.numero, 'pt-BR', { numeric: true }))
+    .sort((a, b) => String(a.numero).localeCompare(String(b.numero), 'pt-BR', { numeric: true }))
     .filter(p => [p.nome, p.numero, p.arma].join(' ').toLowerCase().includes(busca));
 
   const el = document.getElementById('listaPortes');
@@ -56,9 +55,7 @@ function renderPortes() {
 
 function excluirPorte(id) {
   if (!confirm('Excluir esse porte?')) return;
-  dados.portes = dados.portes.filter(p => p.id !== id);
-  salvar();
-  renderPortes();
-  renderCofre();
-  aviso('Porte excluído');
+  colPortes.doc(id).delete()
+    .then(() => aviso('Porte excluído'))
+    .catch(erroFirebase);
 }

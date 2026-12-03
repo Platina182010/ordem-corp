@@ -52,6 +52,15 @@ body {
 .logo strong { font-family: 'Orbitron', sans-serif; font-size: 20px; letter-spacing: 4px; display: block; }
 .logo small { color: var(--suave); font-size: 11px; letter-spacing: 2px; }
 
+.status {
+  font-weight: 700; font-size: 13px; letter-spacing: 2px;
+  color: #ffb020; padding: 6px 12px;
+  border: 1px solid currentColor; border-radius: 20px;
+}
+.status.online { color: var(--verde); box-shadow: 0 0 12px rgba(43,255,136,.3); animation: pulsar 2s infinite; }
+.status.erro { color: var(--vermelho); }
+@keyframes pulsar { 50% { opacity: .55; } }
+
 .abas { display: flex; gap: 6px; flex-wrap: wrap; }
 .aba {
   font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px;
